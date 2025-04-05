@@ -109,7 +109,11 @@ class VestingDetails extends Component {
     try {
       this.startLoader()
       console.log(["from", accounts])
-      await tokenVesting.release({ from: accounts[0] })
+      if (this.props.token.address) {
+        await tokenVesting.release(this.props.token.address, { from: accounts[0] })
+      } else {
+        await tokenVesting.release({ from: accounts[0] })
+      }
       this.props.getData()
     } catch (e) {
       console.log(e)
