@@ -21,7 +21,7 @@ const Network = function (url) {
     },
 
     async getAccounts(force) {
-      if (window.ethereum && (force || await this.enabled())) {
+      if (window.ethereum && force && this.accounts.length === 0) {
         this.accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       }
       return this.accounts
