@@ -21,10 +21,18 @@ const Network = function (url) {
     },
 
     async getAccounts(force) {
-      if (window.ethereum && (force || window.ethereum.enabled)) {
+      if (window.ethereum && (force || await this.enabled())) {
         this.accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       }
       return this.accounts
+    },
+
+    async enabled() {
+      if (window.ethereum) {
+        const accounts = await window.ethereum.request({ method: 'eth_accounts' })
+        return accounts.length > 0;
+      }
+      return false;
     },
 
     _web3Callback(resolve, reject) {
