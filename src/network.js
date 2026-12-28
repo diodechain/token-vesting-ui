@@ -53,9 +53,11 @@ const Network = function (url) {
           params: [{ chainId: expectedChainIdHex }]
         })
       } catch (switchError) {
-        const errCode = (switchError && switchError.code) ||
-          (switchError && switchError.data && switchError.data.originalError && switchError.data.originalError.code)
-        if (errCode === 4902 && chainConfig) {
+        const isUnrecognizedChain = switchError && (
+          switchError.code === 4902 ||
+          (switchError.data && switchError.data.originalError && switchError.data.originalError.code === 4902)
+        )
+        if (isUnrecognizedChain && chainConfig) {
           await window.ethereum.request({
             method: 'wallet_addEthereumChain',
             params: [chainConfig]
