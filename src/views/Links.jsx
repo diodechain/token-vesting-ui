@@ -1,6 +1,7 @@
 import React from 'react'
 
 function ContractLink({ token, address }) {
+  if (!address) return null
   const href = `${token.contractLink}${address}`
   return <a href={ href } rel="noopener noreferrer" target="_blank">{ address }</a>
 }
