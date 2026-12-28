@@ -26,7 +26,7 @@ const Network = function (url) {
       }
       if (force) {
         this.accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      } else if (this.accounts.length === 0) {
+      } else {
         try {
           this.accounts = await window.ethereum.request({ method: 'eth_accounts' });
         } catch (e) {
@@ -44,7 +44,7 @@ const Network = function (url) {
         return
       }
       const currentChainId = await window.ethereum.request({ method: 'eth_chainId' })
-      if (currentChainId && currentChainId.toLowerCase() === expectedChainIdHex.toLowerCase()) {
+      if (currentChainId && parseInt(currentChainId, 16) === parseInt(expectedChainIdHex, 16)) {
         return
       }
       try {
@@ -53,7 +53,9 @@ const Network = function (url) {
           params: [{ chainId: expectedChainIdHex }]
         })
       } catch (switchError) {
-        if (switchError && switchError.code === 4902 && chainConfig) {
+        const errCode = (switchError && switchError.code) ||
+          (switchError && switchError.data && switchError.data.originalError && switchError.data.originalError.code)
+        if (errCode === 4902 && chainConfig) {
           await window.ethereum.request({
             method: 'wallet_addEthereumChain',
             params: [chainConfig]

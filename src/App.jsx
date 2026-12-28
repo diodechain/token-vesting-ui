@@ -124,7 +124,7 @@ const DiodeMain = function({ match }) {
       chainId: '0xf',
       chainName: 'Diode Prenet',
       nativeCurrency: { name: 'Diodes', symbol: 'DIODE', decimals: 18 },
-      rpcUrls: ['wss://prenet.diode.io:8443/ws', 'https://prenet.diode.io:8443/'],
+      rpcUrls: ['https://prenet.diode.io:8443/'],
       blockExplorerUrls: ['https://diode.io/prenet/#/']
     },
     address: null,
