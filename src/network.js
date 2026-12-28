@@ -21,10 +21,47 @@ const Network = function (url) {
     },
 
     async getAccounts(force) {
-      if (window.ethereum && force && this.accounts.length === 0) {
+      if (!window.ethereum) {
+        return this.accounts
+      }
+      if (force) {
         this.accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      } else if (this.accounts.length === 0) {
+        try {
+          this.accounts = await window.ethereum.request({ method: 'eth_accounts' });
+        } catch (e) {
+          this.accounts = []
+        }
       }
       return this.accounts
+    },
+
+    async ensureChain(expectedChainIdHex, chainConfig) {
+      if (!window.ethereum) {
+        throw new Error('Please install MetaMask to perform this action')
+      }
+      if (!expectedChainIdHex) {
+        return
+      }
+      const currentChainId = await window.ethereum.request({ method: 'eth_chainId' })
+      if (currentChainId && currentChainId.toLowerCase() === expectedChainIdHex.toLowerCase()) {
+        return
+      }
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: expectedChainIdHex }]
+        })
+      } catch (switchError) {
+        if (switchError && switchError.code === 4902 && chainConfig) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [chainConfig]
+          })
+        } else {
+          throw switchError
+        }
+      }
     },
 
     async enabled() {

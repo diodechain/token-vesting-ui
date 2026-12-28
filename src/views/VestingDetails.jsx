@@ -15,8 +15,8 @@ class VestingDetails extends Component {
     const { owner, revoked } = nextProps.details
     const accounts = await nextProps.token.network.getAccounts(false)
 
-    const isOwner = accounts[0]
-      ? owner === accounts[0].toLowerCase()
+    const isOwner = accounts[0] && owner
+      ? owner.toLowerCase() === accounts[0].toLowerCase()
       : undefined
 
     this.setState({ accounts, canRevoke: isOwner && ! revoked })
@@ -103,10 +103,9 @@ class VestingDetails extends Component {
   }
 
   async onRelease() {
-    const accounts = await this.props.token.network.getAccounts(true)
-    const tokenVesting = await this.getTokenVestingW()
-
     try {
+      const accounts = await this.props.token.network.getAccounts(true)
+      const tokenVesting = await this.getTokenVestingW()
       this.startLoader()
       console.log(["from", accounts])
       if (this.props.token.address) {
@@ -123,10 +122,10 @@ class VestingDetails extends Component {
 
   async onRevoke() {
     const { token } = this.props
-    const { accounts } = this.state
-    const tokenVesting = await this.getTokenVestingW()
 
     try {
+      const accounts = await token.network.getAccounts(true)
+      const tokenVesting = await this.getTokenVestingW()
       this.startLoader()
       if (token.address) {
         await tokenVesting.revoke(token.address, { from: accounts[0] })
@@ -135,6 +134,7 @@ class VestingDetails extends Component {
       }
       this.props.getData()
     } catch (e) {
+      console.log(e)
       this.stopLoader()
     }
   }
