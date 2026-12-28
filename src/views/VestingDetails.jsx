@@ -128,7 +128,11 @@ class VestingDetails extends Component {
 
     try {
       this.startLoader()
-      await tokenVesting.revoke(token, { from: accounts[0] })
+      if (token.address) {
+        await tokenVesting.revoke(token.address, { from: accounts[0] })
+      } else {
+        await tokenVesting.revoke({ from: accounts[0] })
+      }
       this.props.getData()
     } catch (e) {
       this.stopLoader()

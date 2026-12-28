@@ -9,6 +9,7 @@ import TokenVestingApp from './views/TokenVestingApp'
 const App = () => (
   <Router>
     <Switch>
+      <Route path="/b1/:address" component={ BaseMain }/>
       <Route path="/m1/:address" component={ MoonbeamMain }/>
       <Route path="/:address" component={ DiodeMain }/>
       <Route component={ MissingAddress } />
@@ -16,17 +17,17 @@ const App = () => (
   </Router>
 )
 
-const MoonbeamMain = function({ match }) {
+const Erc20Main = function({ match, tokenAddress, tokenHref, rpcUrl, contractLink }) {
   let TokenVesting = null;
-  
+
   let token = {
     name: "DIODE",
-    address: "0x434116a99619f2B465A137199C38c1Aab0353913",
-    href: 'https://moonscan.io/token/0x434116a99619f2B465A137199C38c1Aab0353913',
-    network: Network("wss://moonbeam.api.onfinality.io/ws?apikey=49e8baf7-14c3-4d0f-916a-94abf1c4c14a"),
-    contractLink: 'https://moonscan.io/address/',
+    address: tokenAddress,
+    href: tokenHref,
+    network: Network(rpcUrl),
+    contractLink,
     getTokenVesting: async function(address) {
-      if (TokenVesting == null) { 
+      if (TokenVesting == null) {
         const TK = contract(require('./contracts/TokenVesting.json'))
         TK.setProvider(token.network.provider())
         TokenVesting = await TK.at(address)
@@ -59,6 +60,26 @@ const MoonbeamMain = function({ match }) {
   }
 
   return Main(token, match, match.params.address)
+}
+
+const BaseMain = function({ match }) {
+  return Erc20Main({
+    match,
+    tokenAddress: "0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2",
+    tokenHref: 'https://basescan.org/token/0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2',
+    rpcUrl: "https://mainnet.base.org",
+    contractLink: 'https://basescan.org/address/',
+  })
+}
+
+const MoonbeamMain = function({ match }) {
+  return Erc20Main({
+    match,
+    tokenAddress: "0x434116a99619f2B465A137199C38c1Aab0353913",
+    tokenHref: 'https://moonscan.io/token/0x434116a99619f2B465A137199C38c1Aab0353913',
+    rpcUrl: "wss://moonbeam.api.onfinality.io/ws?apikey=49e8baf7-14c3-4d0f-916a-94abf1c4c14a",
+    contractLink: 'https://moonscan.io/address/',
+  })
 }
 
 const DiodeMain = function({ match }) {
